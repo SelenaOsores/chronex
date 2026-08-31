@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Variables · {{ experiment.name }} · Chronex{% endblock %}
+
+{% block content %}
+<section class="mx-auto" style="max-width: 900px;">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3 mb-4">
+        <div>
+            <a class="small text-decoration-none" href="{% url 'experiments:list' %}">← Mis experimentos</a>
+            <h1 class="h2 mt-2 mb-1">Variables del experimento</h1>
+            <p class="text-secondary mb-0">{{ experiment.name }}</p>
+        </div>
+        {% if is_editable %}
+            <a class="btn btn-primary" href="{% url 'experiments:variable_create' experiment.pk %}">
+                Agregar variable
+            </a>
+        {% endif %}
+    </div>
+
+    {% if not is_editable %}
+        <div class="alert alert-info" role="status">
+            La configuración de variables quedó bloqueada al publicar el experimento.
+        </div>
+    {% endif %}
+
+    {% if variables %}
+        <div class="vstack gap-3">
+            {% for variable in variables %}
+                <article class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <h2 class="h4 mb-0">{{ variable.name }}</h2>
+                                    <span class="badge text-bg-secondary">{{ variable.get_type_display }}</span>
+                                    <span class="badge text-bg-light">Orden {{ variable.order }}</span>
+                                </div>
+                                {% if variable.description %}
+                                    <p class="text-secondary mb-0">{{ variable.description }}</p>
+                                {% endif %}
+                            </div>
+                            {% if is_editable %}
+                                <div class="d-flex gap-2 align-items-start">
+                                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'experiments:variable_edit' experiment.pk variable.pk %}">
+                                        Editar
+                                    </a>
+                                    <form method="post" action="{% url 'experiments:variable_delete' experiment.pk variable.pk %}" onsubmit="return confirm('¿Querés eliminar esta variable? Esta acción eliminará también sus opciones configuradas.');">
+                                        {% csrf_token %}
+                                        <button class="btn btn-outline-danger btn-sm" type="submit">Eliminar</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if variable.type == "SINGLE_CHOICE" or variable.type == "MULTIPLE_CHOICE" %}
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                                <h3 class="h6 mb-0">Opciones</h3>
+                                {% if is_editable %}
+                                    <a class="btn btn-outline-primary btn-sm" href="{% url 'experiments:variable_option_create' experiment.pk variable.pk %}">
+                                        Agregar opción
+                                    </a>
+                                {% endif %}
+                            </div>
+                            {% if variable.options.all %}
+                                <ol class="list-group list-group-numbered">
+                                    {% for option in variable.options.all %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                                            <span>{{ option.value }} <span class="text-secondary small">(orden {{ option.order }})</span></span>
+                                            {% if is_editable %}
+                                                <div class="d-flex gap-2">
+                                                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'experiments:variable_option_edit' experiment.pk variable.pk option.pk %}">Editar</a>
+                                                    <form method="post" action="{% url 'experiments:variable_option_delete' experiment.pk variable.pk option.pk %}" onsubmit="return confirm('¿Querés eliminar esta opción?');">
+                                                        {% csrf_token %}
+                                                        <button class="btn btn-outline-danger btn-sm" type="submit">Eliminar</button>
+                                                    </form>
+                                                </div>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% else %}
+                                <p class="text-secondary mb-0">Todavía no configuraste opciones.</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% elif is_editable %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5 text-center">
+                <h2 class="h4">Todavía no configuraste variables para este experimento.</h2>
+                <a class="btn btn-primary mt-2" href="{% url 'experiments:variable_create' experiment.pk %}">
+                    Agregar variable
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-secondary">Este experimento no tiene variables configuradas.</div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Chronex{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.3.8/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chronex.css' %}">
+</head>
+<body class="bg-body-tertiary">
+    <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" href="{% url 'core:home' %}">
+                Chronex
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                {% if user.is_authenticated %}
+                    {% if user.role == "RESEARCHER" %}
+                        <a class="nav-link text-white" href="{% url 'experiments:list' %}">
+                            Mis experimentos
+                        </a>
+                    {% endif %}
+                    <span class="navbar-text">
+                        {% if user.get_full_name %}
+                            {{ user.get_full_name }}
+                        {% else %}
+                            {{ user.email }}
+                        {% endif %}
+                    </span>
+                    {% if user.role == "ADMIN" %}
+                        <a class="nav-link text-white" href="{% url 'administration:dashboard' %}">
+                            Panel administrativo
+                        </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                {% else %}
+                    <a class="nav-link text-white" href="{% url 'accounts:login' %}">
+                        Iniciar sesión
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <main class="container py-5">
+        {% if messages %}
+            <div aria-live="polite" aria-atomic="true">
+                {% for message in messages %}
+                    <div
+                        class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                        role="alert"
+                    >
+                        {{ message }}
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar"
+                        ></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'vendor/bootstrap/5.3.8/js/bootstrap.bundle.min.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

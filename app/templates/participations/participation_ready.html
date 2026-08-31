@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Participación lista · Chronex{% endblock %}
+
+{% block content %}
+<section class="card border-0 shadow-sm mx-auto text-center" style="max-width: 720px;">
+    <div class="card-body p-4 p-md-5">
+        <h1 class="h2">La participación está lista</h1>
+        <p class="text-secondary mb-0">
+            A continuación realizarás los intentos de práctica.
+        </p>
+        <a
+            class="btn btn-primary btn-lg mt-4"
+            href="{% url 'reaction_test:practice' participation.pk %}"
+        >
+            Comenzar práctica
+        </a>
+    </div>
+</section>
+{% endblock %}

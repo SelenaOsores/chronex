@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Resultados — {{ experiment.name }} | Chronex{% endblock %}
+
+{% block content %}
+<section class="mx-auto" style="max-width: 1120px;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+            <a class="small text-decoration-none" href="{% url 'experiments:list' %}">
+                ← Volver a mis experimentos
+            </a>
+            {% if experiment.status == "ACTIVE" %}
+                <h1 class="h2 mt-2 mb-1">{{ results_title }}</h1>
+                <p class="text-secondary mb-0">
+                    La recolección continúa para “{{ experiment.name }}”.
+                </p>
+            {% else %}
+                <h1 class="h2 mt-2 mb-1">{{ results_title }}</h1>
+                <p class="text-secondary mb-0">Experimento: {{ experiment.name }}</p>
+            {% endif %}
+        </div>
+        {% if experiment.status == "ACTIVE" %}
+            <span class="badge text-bg-success fs-6">{{ experiment.get_status_display }}</span>
+        {% elif experiment.status == "FINISHED" %}
+            <span class="badge text-bg-warning fs-6">{{ experiment.get_status_display }}</span>
+        {% elif experiment.status == "CONSOLIDATED" %}
+            <span class="badge text-bg-primary fs-6">{{ experiment.get_status_display }}</span>
+        {% else %}
+            <span class="badge text-bg-dark fs-6">{{ experiment.get_status_display }}</span>
+        {% endif %}
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Resumen del experimento</h2>
+            <div class="row g-3 small">
+                <div class="col-md-3">
+                    <span class="d-block text-secondary">Creado</span>
+                    {{ experiment.created_at|date:"d/m/Y H:i" }}
+                </div>
+                <div class="col-md-3">
+                    <span class="d-block text-secondary">Fecha de cierre</span>
+                    {{ experiment.closing_date|date:"d/m/Y H:i"|default:"—" }}
+                </div>
+                <div class="col-md-3">
+                    <span class="d-block text-secondary">Límite de participantes</span>
+                    {{ experiment.participant_limit|default_if_none:"Sin límite" }}
+                </div>
+                <div class="col-md-3">
+                    <span class="d-block text-secondary">Estado</span>
+                    {{ experiment.get_status_display }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h4 mb-3">Participaciones</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <span class="text-secondary small">Registradas</span>
+            <div class="display-6">{{ summary.total_participations }}</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <span class="text-secondary small">Completadas</span>
+            <div class="display-6">{{ summary.completed_participations }}</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <span class="text-secondary small">Incluidas</span>
+            <div class="display-6">{{ summary.included_participations }}</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <span class="text-secondary small">Excluidas</span>
+            <div class="display-6">{{ summary.excluded_participations }}</div>
+        </div></div></div>
+    </div>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+        <h2 class="h4 mb-0">Intentos oficiales válidos</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a
+                class="btn btn-outline-secondary btn-sm"
+                href="{% url 'exports:participations' experiment.pk %}"
+                data-confirm-download
+                data-confirm-message="¿Querés descargar el archivo de participaciones?"
+            >
+                Participaciones CSV
+            </a>
+            <a
+                class="btn btn-outline-secondary btn-sm"
+                href="{% url 'exports:official_attempts' experiment.pk %}"
+                data-confirm-download
+                data-confirm-message="¿Querés descargar el archivo de intentos oficiales?"
+            >
+                Intentos oficiales CSV
+            </a>
+            <a
+                class="btn btn-outline-primary btn-sm"
+                href="{% url 'exports:analysis_results' experiment.pk %}"
+                data-confirm-download
+                data-confirm-message="¿Querés descargar el archivo de resultados y relaciones?"
+            >
+                Resultados del experimento CSV
+            </a>
+        </div>
+    </div>
+
+    {% if metrics.valid_attempts %}
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Total válido</span>
+                <div class="h3 mb-0">{{ metrics.valid_attempts }}</div>
+            </div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Correctos</span>
+                <div class="h3 mb-0">{{ metrics.correct_attempts }}</div>
+            </div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Incorrectos</span>
+                <div class="h3 mb-0">{{ metrics.incorrect_attempts }}</div>
+            </div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Precisión</span>
+                <div class="h3 mb-0">{{ metrics.accuracy_percentage|floatformat:2 }} %</div>
+            </div></div></div>
+            <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Media</span>
+                <div class="h3 mb-0">{{ metrics.mean_reaction_time_ms|floatformat:2 }} ms</div>
+            </div></div></div>
+            <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Mediana</span>
+                <div class="h3 mb-0">{{ metrics.median_reaction_time_ms|floatformat:2 }} ms</div>
+            </div></div></div>
+            <div class="col-12 col-lg-4"><div class="card h-100"><div class="card-body">
+                <span class="text-secondary small">Desviación estándar</span>
+                <div class="h3 mb-0">{{ metrics.standard_deviation_ms|floatformat:2 }} ms</div>
+            </div></div></div>
+        </div>
+    {% else %}
+        <div class="alert alert-info mb-4" role="status">
+            Todavía no hay datos suficientes para calcular resultados.
+        </div>
+    {% endif %}
+
+    <section class="mb-4" aria-labelledby="variable-relationships-title">
+        <div class="mb-3">
+            <h2 class="h4 mb-1" id="variable-relationships-title">
+                Relación entre variables y resultados
+            </h2>
+            <p class="text-secondary small mb-0">
+                Análisis descriptivo por participación incluida y completada. Las relaciones muestran asociación, no causalidad.
+            </p>
+        </div>
+
+        {% if variable_relationships %}
+            <div class="d-grid gap-3">
+                {% for relationship in variable_relationships %}
+                    <article class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-3">
+                                <div>
+                                    <h3 class="h5 mb-1">{{ relationship.variable_name }}</h3>
+                                    {% if relationship.variable_description %}
+                                        <p class="text-secondary small mb-0">{{ relationship.variable_description }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="text-sm-end">
+                                    <span class="badge text-bg-light">{{ relationship.type_label }}</span>
+                                    <span class="d-block text-secondary small mt-1">n analizado: {{ relationship.sample_size }}</span>
+                                </div>
+                            </div>
+
+                            {% if relationship.type == "NUMERIC" %}
+                                <div class="row g-3">
+                                    {% for metric in relationship.metrics %}
+                                        <div class="col-12 col-lg-4">
+                                            <div class="border rounded p-3 h-100">
+                                                <h4 class="h6">{{ metric.label }}</h4>
+                                                {% if metric.status == "GENERATED" %}
+                                                    <p class="mb-1">
+                                                        Pearson r = <strong>{{ metric.coefficient|floatformat:3 }}</strong>
+                                                    </p>
+                                                    <p class="mb-1">{{ metric.interpretation }}</p>
+                                                {% else %}
+                                                    <p class="text-secondary mb-1">{{ metric.interpretation }}</p>
+                                                {% endif %}
+                                                <span class="text-secondary small">n = {{ metric.sample_size }}</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-2">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Categoría</th>
+                                                <th scope="col">n</th>
+                                                <th scope="col">Tiempo medio</th>
+                                                <th scope="col">Mediana</th>
+                                                <th scope="col">Precisión</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for group in relationship.groups %}
+                                                <tr>
+                                                    <th scope="row">{{ group.label }}</th>
+                                                    <td>{{ group.sample_size }}</td>
+                                                    <td>
+                                                        {% if group.mean_reaction_time_ms is not None %}
+                                                            {{ group.mean_reaction_time_ms|floatformat:2 }} ms
+                                                        {% else %}—{% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if group.median_reaction_time_ms is not None %}
+                                                            {{ group.median_reaction_time_ms|floatformat:2 }} ms
+                                                        {% else %}—{% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if group.accuracy_percentage is not None %}
+                                                            {{ group.accuracy_percentage|floatformat:2 }} %
+                                                        {% else %}—{% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% if relationship.conclusion %}
+                                    <p class="mb-1">{{ relationship.conclusion }}</p>
+                                {% endif %}
+                                {% if relationship.non_exclusive %}
+                                    <p class="text-secondary small mb-0">
+                                        Las categorías no son excluyentes; una misma participación puede aparecer en más de una opción.
+                                    </p>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info mb-0" role="status">
+                Este experimento no tiene variables configuradas para analizar.
+            </div>
+        {% endif %}
+    </section>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="p-4 pb-2">
+                <h2 class="h4 mb-1">Detalle de participaciones</h2>
+                {% if paginator.count %}
+                    <p class="text-secondary small mb-0">
+                        Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                        de {{ paginator.count }} participaciones
+                    </p>
+                {% endif %}
+            </div>
+            {% if participation_rows %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Participación</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Análisis</th>
+                                <th scope="col">Intentos válidos</th>
+                                <th scope="col">Precisión</th>
+                                <th scope="col">Tiempo medio</th>
+                                <th scope="col">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in participation_rows %}
+                                <tr{% if row.participation.status == "COMPLETED" and not row.participation.included %} class="table-secondary"{% endif %}>
+                                    <td>#{{ row.participation.pk }}</td>
+                                    <td>{{ row.participation.get_status_display }}</td>
+                                    <td>
+                                        {% if row.participation.status != "COMPLETED" %}
+                                            <span class="badge text-bg-light">No analizable</span>
+                                        {% elif row.participation.included %}
+                                            <span class="badge text-bg-success">Incluida</span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">Excluida</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ row.valid_attempts }}</td>
+                                    <td>
+                                        {% if row.accuracy_percentage is not None %}
+                                            {{ row.accuracy_percentage|floatformat:2 }} %
+                                        {% else %}—{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if row.mean_reaction_time_ms is not None %}
+                                            {{ row.mean_reaction_time_ms|floatformat:2 }} ms
+                                        {% else %}—{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if can_review_inclusion and row.participation.status == "COMPLETED" %}
+                                            {% if row.participation.included %}
+                                                <form
+                                                    method="post"
+                                                    action="{% url 'experiments:exclude_participation' experiment.pk row.participation.pk %}"
+                                                    data-confirm-submit
+                                                    data-confirm-message="¿Querés excluir esta participación del análisis? Los datos no se eliminarán, pero dejarán de intervenir en las métricas del experimento."
+                                                >
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="page" value="{{ page_obj.number }}">
+                                                    <button class="btn btn-outline-danger btn-sm" type="submit">Excluir</button>
+                                                </form>
+                                            {% else %}
+                                                <form
+                                                    method="post"
+                                                    action="{% url 'experiments:include_participation' experiment.pk row.participation.pk %}"
+                                                    data-confirm-submit
+                                                    data-confirm-message="¿Querés reincorporar esta participación al análisis?"
+                                                >
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="page" value="{{ page_obj.number }}">
+                                                    <button class="btn btn-outline-success btn-sm" type="submit">Reincorporar</button>
+                                                </form>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-secondary">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary p-4 pt-2 mb-0">Todavía no hay participaciones registradas.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/result-confirmations.js' %}"></script>
+{% endblock %}

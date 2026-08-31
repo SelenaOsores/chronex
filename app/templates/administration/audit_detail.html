@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Evento de auditoría · Chronex{% endblock %}
+{% block content %}
+<div class="mb-4"><h1 class="h2">Evento de auditoría</h1><a href="{% url 'administration:audit_list' %}">Volver al listado</a></div><div class="card"><div class="card-body"><dl class="row"><dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">{{ audit_event.created_at|date:"d/m/Y H:i:s" }}</dd><dt class="col-sm-3">Acción</dt><dd class="col-sm-9">{{ audit_event.get_action_display }}</dd><dt class="col-sm-3">Actor</dt><dd class="col-sm-9">{{ audit_event.actor_identifier|default:"Participante anónimo" }}</dd><dt class="col-sm-3">Experimento</dt><dd class="col-sm-9">{{ audit_event.experiment|default:"—" }}</dd><dt class="col-sm-3">Participación</dt><dd class="col-sm-9">{{ audit_event.participation|default:"—" }}</dd><dt class="col-sm-3">Dirección IP</dt><dd class="col-sm-9">{{ audit_event.ip_address|default:"—" }}</dd></dl><h2 class="h5">Metadatos</h2><pre class="bg-body-tertiary border rounded p-3 mb-0">{{ audit_event.metadata|pprint }}</pre></div></div>
+{% endblock %}

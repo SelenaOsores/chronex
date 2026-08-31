@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Experimento no disponible · Chronex{% endblock %}
+
+{% block content %}
+<section class="alert alert-warning mx-auto" style="max-width: 720px;" role="alert">
+    <h1 class="h3">Experimento no disponible</h1>
+    {% if reason == "NOT_ACTIVE" %}
+        <p class="mb-0">Este experimento no está activo actualmente.</p>
+    {% elif reason == "NOT_STARTED" %}
+        <p class="mb-0">Este experimento todavía no comenzó.</p>
+    {% elif reason == "CLOSED" %}
+        <p class="mb-0">El período para participar en este experimento ha finalizado.</p>
+    {% elif reason == "PARTICIPANT_LIMIT_REACHED" %}
+        <p class="mb-0">El experimento alcanzó el cupo disponible.</p>
+    {% elif reason == "ALREADY_COMPLETED" %}
+        <p class="mb-0">Ya completaste este experimento desde este navegador.</p>
+    {% else %}
+        <p class="mb-0">Este experimento no está disponible en este momento.</p>
+    {% endif %}
+</section>
+{% endblock %}

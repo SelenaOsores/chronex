@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Chronex · Inicio{% endblock %}
+
+{% block content %}
+<section class="mx-auto text-center py-5" style="max-width: 760px;">
+    <h1 class="display-4 fw-bold">Chronex</h1>
+    {% if user.is_authenticated %}
+        <p class="lead text-secondary mb-4">
+            Bienvenido,
+            {% if user.get_full_name %}
+                {{ user.get_full_name }}
+            {% else %}
+                {{ user.email }}
+            {% endif %}
+        </p>
+        <div class="d-flex flex-column align-items-center gap-3">
+            {% if user.role == "RESEARCHER" %}
+                <a class="btn btn-primary btn-lg" href="{% url 'experiments:list' %}">
+                    Mis experimentos
+                </a>
+            {% elif user.role == "ADMIN" %}
+                <a class="btn btn-primary btn-lg" href="{% url 'administration:dashboard' %}">
+                    Panel administrativo
+                </a>
+            {% endif %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary">
+                    Cerrar sesión
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <p class="lead text-secondary mb-4">
+            Plataforma web para administrar experimentos de tiempo de reacción
+            con variables dinámicas.
+        </p>
+        <a class="btn btn-primary btn-lg" href="{% url 'accounts:login' %}">
+            Iniciar sesión
+        </a>
+    {% endif %}
+</section>
+{% endblock %}

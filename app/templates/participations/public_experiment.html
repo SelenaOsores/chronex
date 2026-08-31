@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ experiment.name }} · Chronex{% endblock %}
+
+{% block content %}
+<article class="card border-0 shadow-sm mx-auto" style="max-width: 720px;">
+    <div class="card-body p-4 p-md-5">
+        <header class="mb-4">
+            <span class="badge text-bg-primary mb-3">Experimento público</span>
+            <h1 class="h2">{{ experiment.name }}</h1>
+            {% if experiment.description %}
+                <p class="text-secondary mb-0">{{ experiment.description }}</p>
+            {% endif %}
+        </header>
+
+        <dl class="row border-top border-bottom py-3 mb-4">
+            <dt class="col-sm-8">Intentos de práctica</dt>
+            <dd class="col-sm-4 text-sm-end">{{ experiment.practice_attempts }}</dd>
+            <dt class="col-sm-8">Intentos oficiales</dt>
+            <dd class="col-sm-4 text-sm-end mb-0">{{ experiment.official_attempts }}</dd>
+        </dl>
+
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-primary btn-lg w-100" type="submit">
+                {% if existing_participation %}
+                    Continuar experimento
+                {% else %}
+                    Comenzar experimento
+                {% endif %}
+            </button>
+        </form>
+    </div>
+</article>
+{% endblock %}

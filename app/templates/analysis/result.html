@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado · {{ experiment.name }} · Chronex{% endblock %}
+
+{% block content %}
+<section class="card border-0 shadow-sm mx-auto" style="max-width: 760px;">
+    <div class="card-body p-4 p-md-5">
+        <header class="text-center mb-4">
+            <span class="badge text-bg-success mb-3">Test completado</span>
+            <h1 class="h2">Resultado individual</h1>
+            <p class="text-secondary mb-0">{{ experiment.name }}</p>
+        </header>
+
+        {% if has_visible_metrics %}
+            <dl class="row border-top pt-3 mb-0">
+                {% if experiment.show_valid_attempts %}
+                    <dt class="col-sm-8">Intentos válidos</dt>
+                    <dd class="col-sm-4 text-sm-end">{{ analysis_result.valid_attempts }}</dd>
+                {% endif %}
+                {% if experiment.show_invalid_attempts %}
+                    <dt class="col-sm-8">Intentos inválidos</dt>
+                    <dd class="col-sm-4 text-sm-end">{{ invalid_attempts }}</dd>
+                {% endif %}
+                {% if experiment.show_average %}
+                    <dt class="col-sm-8">Tiempo medio</dt>
+                    <dd class="col-sm-4 text-sm-end">
+                        {% if analysis_result.mean_reaction_time_ms is not None %}
+                            {{ analysis_result.mean_reaction_time_ms|floatformat:2 }} ms
+                        {% else %}
+                            Sin datos válidos
+                        {% endif %}
+                    </dd>
+                {% endif %}
+                {% if experiment.show_median %}
+                    <dt class="col-sm-8">Mediana</dt>
+                    <dd class="col-sm-4 text-sm-end">
+                        {% if analysis_result.median_reaction_time_ms is not None %}
+                            {{ analysis_result.median_reaction_time_ms|floatformat:2 }} ms
+                        {% else %}
+                            Sin datos válidos
+                        {% endif %}
+                    </dd>
+                {% endif %}
+                {% if experiment.show_minimum %}
+                    <dt class="col-sm-8">Tiempo mínimo</dt>
+                    <dd class="col-sm-4 text-sm-end">
+                        {% if analysis_result.minimum_reaction_time_ms is not None %}
+                            {{ analysis_result.minimum_reaction_time_ms }} ms
+                        {% else %}
+                            Sin datos válidos
+                        {% endif %}
+                    </dd>
+                {% endif %}
+                {% if experiment.show_maximum %}
+                    <dt class="col-sm-8">Tiempo máximo</dt>
+                    <dd class="col-sm-4 text-sm-end mb-0">
+                        {% if analysis_result.maximum_reaction_time_ms is not None %}
+                            {{ analysis_result.maximum_reaction_time_ms }} ms
+                        {% else %}
+                            Sin datos válidos
+                        {% endif %}
+                    </dd>
+                {% endif %}
+            </dl>
+        {% else %}
+            <div class="alert alert-info mb-0" role="status">
+                La participación finalizó correctamente y sus respuestas fueron registradas.
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

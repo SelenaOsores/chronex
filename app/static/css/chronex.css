@@ -1,0 +1,18 @@
+:root {
+    --chronex-accent: #6f5cff;
+}
+
+.text-bg-primary {
+    background-color: var(--chronex-accent) !important;
+}
+
+.variable-options .form-check-input {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0.2rem 0 0;
+}
+
+.variable-options .form-check-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

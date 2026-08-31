@@ -1,0 +1,129 @@
+"""URL routes for the researcher experiment interface."""
+
+from django.urls import path
+
+from .views import (
+    ExperimentCreateView,
+    ArchivedExperimentListView,
+    ExperimentArchiveView,
+    ExperimentConsolidateView,
+    ExperimentFinishView,
+    ExperimentListView,
+    ExperimentPublishView,
+    ExperimentResultsView,
+    ExperimentUpdateView,
+    ExperimentUnarchiveView,
+    ParticipationAnalysisExcludeView,
+    ParticipationAnalysisIncludeView,
+    VariableCreateView,
+    VariableDeleteView,
+    VariableListView,
+    VariableOptionCreateView,
+    VariableOptionDeleteView,
+    VariableOptionUpdateView,
+    VariableUpdateView,
+)
+
+
+app_name = "experiments"
+
+urlpatterns = [
+    path(
+        "experiments/archived/",
+        ArchivedExperimentListView.as_view(),
+        name="archived",
+    ),
+    path(
+        "experiments/<int:pk>/consolidate/",
+        ExperimentConsolidateView.as_view(),
+        name="consolidate",
+    ),
+    path(
+        "experiments/<int:pk>/archive/",
+        ExperimentArchiveView.as_view(),
+        name="archive",
+    ),
+    path(
+        "experiments/<int:pk>/unarchive/",
+        ExperimentUnarchiveView.as_view(),
+        name="unarchive",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/",
+        VariableListView.as_view(),
+        name="variables",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/create/",
+        VariableCreateView.as_view(),
+        name="variable_create",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/"
+        "<int:variable_pk>/edit/",
+        VariableUpdateView.as_view(),
+        name="variable_edit",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/"
+        "<int:variable_pk>/delete/",
+        VariableDeleteView.as_view(),
+        name="variable_delete",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/"
+        "<int:variable_pk>/options/create/",
+        VariableOptionCreateView.as_view(),
+        name="variable_option_create",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/"
+        "<int:variable_pk>/options/<int:option_pk>/edit/",
+        VariableOptionUpdateView.as_view(),
+        name="variable_option_edit",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/variables/"
+        "<int:variable_pk>/options/<int:option_pk>/delete/",
+        VariableOptionDeleteView.as_view(),
+        name="variable_option_delete",
+    ),
+    path(
+        "experiments/create/",
+        ExperimentCreateView.as_view(),
+        name="create",
+    ),
+    path(
+        "experiments/<int:pk>/edit/",
+        ExperimentUpdateView.as_view(),
+        name="edit",
+    ),
+    path(
+        "experiments/<int:pk>/publish/",
+        ExperimentPublishView.as_view(),
+        name="publish",
+    ),
+    path(
+        "experiments/<int:pk>/finish/",
+        ExperimentFinishView.as_view(),
+        name="finish",
+    ),
+    path(
+        "experiments/<int:pk>/results/",
+        ExperimentResultsView.as_view(),
+        name="results",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/participations/"
+        "<int:participation_pk>/exclude/",
+        ParticipationAnalysisExcludeView.as_view(),
+        name="exclude_participation",
+    ),
+    path(
+        "experiments/<int:experiment_pk>/participations/"
+        "<int:participation_pk>/include/",
+        ParticipationAnalysisIncludeView.as_view(),
+        name="include_participation",
+    ),
+    path("experiments/", ExperimentListView.as_view(), name="list"),
+]

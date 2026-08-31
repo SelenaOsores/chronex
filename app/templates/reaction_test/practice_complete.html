@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Práctica completada · Chronex{% endblock %}
+
+{% block content %}
+<section class="card border-0 shadow-sm mx-auto text-center" style="max-width: 720px;">
+    <div class="card-body p-4 p-md-5">
+        <h1 class="h2">Práctica completada</h1>
+        <p class="text-secondary mb-0">
+            Ya podés comenzar la fase oficial. Sus respuestas formarán parte
+            del resultado del experimento.
+        </p>
+        <a
+            class="btn btn-primary btn-lg mt-4"
+            href="{% url 'reaction_test:official' participation.pk %}"
+        >
+            Comenzar test oficial
+        </a>
+    </div>
+</section>
+{% endblock %}

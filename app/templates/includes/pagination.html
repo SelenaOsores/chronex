@@ -1,0 +1,40 @@
+{% if is_paginated %}
+    <nav class="mt-4" aria-label="Paginación">
+        <ul class="pagination justify-content-center flex-wrap mb-0">
+            <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+                {% if page_obj.has_previous %}
+                    <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>
+                {% else %}
+                    <span class="page-link">Anterior</span>
+                {% endif %}
+            </li>
+
+            {% for page_number in pagination_page_range %}
+                {% if page_number == page_obj.paginator.ELLIPSIS %}
+                    <li class="page-item disabled" aria-hidden="true">
+                        <span class="page-link">{{ page_number }}</span>
+                    </li>
+                {% elif page_number == page_obj.number %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">
+                            {{ page_number }}
+                            <span class="visually-hidden">(actual)</span>
+                        </span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{% querystring page=page_number %}">{{ page_number }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+                {% if page_obj.has_next %}
+                    <a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Siguiente</a>
+                {% else %}
+                    <span class="page-link">Siguiente</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+{% endif %}

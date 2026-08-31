@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mis experimentos | Chronex{% endblock %}
+
+{% block content %}
+<section class="mx-auto" style="max-width: 960px;">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Mis experimentos</h1>
+            <p class="text-secondary mb-0">
+                Consultá los experimentos asociados a tu cuenta.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="{% url 'experiments:archived' %}">Ver archivados</a>
+            <a class="btn btn-primary" href="{% url 'experiments:create' %}">Crear experimento</a>
+        </div>
+    </div>
+
+    {% if experiments %}
+        <div class="row g-4">
+            {% for experiment in experiments %}
+                <div class="col-12">
+                    <article class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <h2 class="h4 mb-0">{{ experiment.name }}</h2>
+                                        {% if experiment.status == "DRAFT" %}
+                                            <span class="badge text-bg-secondary">
+                                                Estado: {{ experiment.get_status_display }}
+                                            </span>
+                                        {% elif experiment.status == "ACTIVE" %}
+                                            <span class="badge text-bg-success">
+                                                Estado: {{ experiment.get_status_display }}
+                                            </span>
+                                        {% elif experiment.status == "FINISHED" %}
+                                            <span class="badge text-bg-warning">
+                                                Estado: {{ experiment.get_status_display }}
+                                            </span>
+                                        {% elif experiment.status == "CONSOLIDATED" %}
+                                            <span class="badge text-bg-primary">
+                                                Estado: {{ experiment.get_status_display }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-dark">
+                                                Estado: {{ experiment.get_status_display }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    {% if experiment.description %}
+                                        <p class="text-secondary mb-3">
+                                            {{ experiment.description|truncatechars:180 }}
+                                        </p>
+                                    {% endif %}
+                                    <div class="d-flex flex-wrap gap-3 small text-secondary">
+                                        <span>
+                                            Actualizado:
+                                            <time datetime="{{ experiment.updated_at|date:'c' }}">
+                                                {{ experiment.updated_at|date:"d/m/Y H:i" }}
+                                            </time>
+                                        </span>
+                                        <span>{{ experiment.participant_count }} participante{{ experiment.participant_count|pluralize:"s" }}</span>
+                                        <span>
+                                            {% if experiment.closing_date %}
+                                                Cierre:
+                                                <time datetime="{{ experiment.closing_date|date:'c' }}">
+                                                    {{ experiment.closing_date|date:"d/m/Y H:i" }}
+                                                </time>
+                                            {% else %}
+                                                Sin fecha de cierre
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-start gap-2">
+                                    <a
+                                        class="btn btn-outline-info btn-sm"
+                                        href="{% url 'experiments:variables' experiment.pk %}"
+                                    >
+                                        {% if experiment.status == "DRAFT" %}
+                                            Configurar variables
+                                        {% else %}
+                                            Ver variables
+                                        {% endif %}
+                                    </a>
+                                    {% if experiment.status == "DRAFT" or experiment.status == "ACTIVE" %}
+                                        <a
+                                            class="btn btn-outline-secondary btn-sm"
+                                            href="{% url 'experiments:edit' experiment.pk %}"
+                                        >
+                                            Editar
+                                        </a>
+                                    {% endif %}
+                                    {% if experiment.status == "DRAFT" %}
+                                        <form
+                                            method="post"
+                                            action="{% url 'experiments:publish' experiment.pk %}"
+                                            data-confirm-submit
+                                            data-confirm-message="¿Querés publicar este experimento? Pasará a estado Activo y quedará disponible según sus reglas de acceso y disponibilidad."
+                                        >
+                                            {% csrf_token %}
+                                            <button
+                                                type="submit"
+                                                class="btn btn-success btn-sm"
+                                            >
+                                                Publicar
+                                            </button>
+                                        </form>
+                                    {% elif experiment.status == "ACTIVE" %}
+                                        <form
+                                            method="post"
+                                            action="{% url 'experiments:finish' experiment.pk %}"
+                                            data-confirm-submit
+                                            data-confirm-message="¿Querés finalizar este experimento? Pasará a estado Finalizado y dejará de aceptar nuevas participaciones."
+                                        >
+                                            {% csrf_token %}
+                                            <button
+                                                type="submit"
+                                                class="btn btn-warning btn-sm"
+                                            >
+                                                Finalizar
+                                            </button>
+                                        </form>
+                                        {% url 'participations:public_experiment' experiment.public_token as participation_path %}
+                                        <div class="w-100">
+                                            <label
+                                                class="form-label small fw-semibold"
+                                                for="participation-link-{{ experiment.pk }}"
+                                            >
+                                                Enlace para participantes
+                                            </label>
+                                            <div class="input-group input-group-sm">
+                                                <input
+                                                    id="participation-link-{{ experiment.pk }}"
+                                                    class="form-control"
+                                                    type="text"
+                                                    value="{{ request.scheme }}://{{ request.get_host }}{{ participation_path }}"
+                                                    readonly
+                                                    aria-label="Enlace público de participación"
+                                                >
+                                                <a
+                                                    class="btn btn-outline-success"
+                                                    href="{{ participation_path }}"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                >
+                                                    Abrir enlace
+                                                </a>
+                                            </div>
+                                        </div>
+                                    {% elif experiment.status == "FINISHED" %}
+                                        <form method="post" action="{% url 'experiments:consolidate' experiment.pk %}" onsubmit="return confirm('¿Querés consolidar este experimento? Después de consolidarlo, ya no podrás excluir ni reincorporar participaciones y los resultados quedarán cerrados definitivamente.');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-primary btn-sm">Consolidar</button>
+                                        </form>
+                                    {% elif experiment.status == "CONSOLIDATED" %}
+                                        <form method="post" action="{% url 'experiments:archive' experiment.pk %}" onsubmit="return confirm('¿Querés archivar este experimento? El experimento dejará de aparecer en la lista principal, pero sus resultados y datos históricos se conservarán.');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-dark btn-sm">Archivar</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if experiment.status == "ACTIVE" or experiment.status == "FINISHED" or experiment.status == "CONSOLIDATED" or experiment.status == "ARCHIVED" %}
+                                        <a
+                                            class="btn btn-outline-primary btn-sm"
+                                            href="{% url 'experiments:results' experiment.pk %}"
+                                        >
+                                            Resultados
+                                        </a>
+                                    {% else %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-primary btn-sm"
+                                            disabled
+                                        >
+                                            Resultados
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+        {% include "includes/pagination.html" %}
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5 text-center">
+                <h2 class="h4">Todavía no creaste ningún experimento.</h2>
+                <p class="text-secondary">
+                    Creá el primero para comenzar a configurar tu prueba.
+                </p>
+                <a class="btn btn-primary" href="{% url 'experiments:create' %}">
+                    Crear el primero
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/result-confirmations.js' %}"></script>
+{% endblock %}

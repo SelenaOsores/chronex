@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Panel administrativo · Chronex{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h2 mb-1">Panel administrativo</h1><p class="text-secondary mb-0">Gestión funcional y supervisión global de Chronex.</p></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Investigadores activos</div><div class="display-6">{{ active_researchers }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Investigadores inactivos</div><div class="display-6">{{ inactive_researchers }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Experimentos</div><div class="display-6">{{ experiment_total }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary mb-2">Por estado</div>{% for item in experiment_status_counts %}<div class="d-flex justify-content-between"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>{% endfor %}</div></div></div>
+</div>
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <a class="btn btn-primary" href="{% url 'administration:researcher_list' %}">Investigadores</a>
+  <a class="btn btn-outline-primary" href="{% url 'administration:experiment_list' %}">Experimentos</a>
+  <a class="btn btn-outline-primary" href="{% url 'administration:audit_list' %}">Auditoría</a>
+</div>
+<div class="card mb-4">
+  <div class="card-header fw-semibold">Supervisión reciente de experimentos</div>
+  <div class="card-body border-bottom">
+    <form method="get" class="row g-2">
+      <div class="col-md-7">
+        <label class="form-label" for="dashboard-q">Buscar</label>
+        <input class="form-control" id="dashboard-q" name="q" value="{{ dashboard_search_query }}" placeholder="Experimento o investigador">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="dashboard-status">Estado</label>
+        <select class="form-select" id="dashboard-status" name="status">
+          <option value="">Todos</option>
+          {% for value, label in experiment_statuses %}
+            <option value="{{ value }}"{% if dashboard_status_filter == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary w-100">Filtrar</button></div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Experimento</th><th>Investigador</th><th>Estado</th><th>Participaciones</th><th>Creado</th><th></th></tr></thead>
+      <tbody>
+        {% for experiment in recent_experiments %}
+          <tr>
+            <td>{{ experiment.name }}</td>
+            <td>{{ experiment.researcher_name }}<br><small class="text-secondary">{{ experiment.researcher_email }}</small></td>
+            <td><span class="badge text-bg-secondary">{{ experiment.status_label }}</span></td>
+            <td>{{ experiment.participation_count }}</td>
+            <td>{{ experiment.created_at|date:"d/m/Y" }}</td>
+            <td><a href="{% url 'administration:experiment_detail' experiment.experiment_id %}">Inspeccionar</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-secondary py-4">No hay experimentos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card"><div class="card-header fw-semibold">Últimos eventos de auditoría</div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Fecha</th><th>Acción</th><th>Actor</th><th>Experimento</th><th></th></tr></thead><tbody>{% for event in recent_audit_events %}<tr><td>{{ event.created_at|date:"d/m/Y H:i" }}</td><td>{{ event.get_action_display }}</td><td>{{ event.actor_identifier|default:"Participante anónimo" }}</td><td>{{ event.experiment|default:"—" }}</td><td><a href="{% url 'administration:audit_detail' event.pk %}">Ver</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">No hay eventos registrados.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
